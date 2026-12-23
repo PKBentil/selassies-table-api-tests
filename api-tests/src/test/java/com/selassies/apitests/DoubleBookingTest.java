@@ -2,9 +2,12 @@ package com.selassies.apitests;
 
 import com.selassies.apitests.support.ApiTest;
 import com.selassies.apitests.support.Together;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -24,6 +27,8 @@ import static org.hamcrest.Matchers.hasSize;
 
 // The promise that one table is never given to two parties at once. CF-01 and CF-02 are the tests
 // the plan names as proof.
+@Order(2)
+@Severity(SeverityLevel.BLOCKER)
 @DisplayName("No double bookings")
 class DoubleBookingTest extends ApiTest {
 

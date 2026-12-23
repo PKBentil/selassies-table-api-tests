@@ -1,0 +1,7 @@
+# How the test report looks. The Maven plugin sets the title itself, so it can't be changed here.
+plugins:
+  awesome:
+    options:
+      # By what the tests are about, not by Java package
+      groupBy:
+        - suite

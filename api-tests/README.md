@@ -18,10 +18,19 @@ You need Java 21 or later, and Maven.
 2. In a second terminal, in this folder, run the tests:
 
    ```
-   mvn clean test
+   mvn clean verify
    ```
 
+The first run also downloads the report tool, which can take a few minutes. After that, a run takes about two minutes.
+
 The tests call `http://localhost:8080`. To use another address, set the `API_BASE_URL` environment variable.
+
+## Read the report
+
+Every run makes an Allure report, passed or failed: `target/allure-report/index.html`. Open it with a double click. That one
+file is the whole report, so you can also send it to someone.
+
+Failed tests are marked in red. Open one to see what was expected, what came back, and every request the test sent.
 
 ## Explore the API in Postman
 

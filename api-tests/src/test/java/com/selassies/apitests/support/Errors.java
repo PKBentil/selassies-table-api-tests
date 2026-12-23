@@ -1,6 +1,7 @@
 package com.selassies.apitests.support;
 
 import io.restassured.builder.ResponseSpecBuilder;
+import io.restassured.parsing.Parser;
 import io.restassured.specification.ResponseSpecification;
 
 import static org.hamcrest.Matchers.aMapWithSize;
@@ -15,8 +16,7 @@ public final class Errors {
 
     // A refusal with a code. fields: exactly the inputs it must name, if any.
     public static ResponseSpecification apiError(int status, String code, String... fields) {
-        ResponseSpecBuilder expected = new ResponseSpecBuilder()
-                .expectStatusCode(status)
+        ResponseSpecBuilder expected = refusal(status)
                 .expectBody("status", equalTo(status))
                 .expectBody("code", equalTo(code))
                 .expectBody("fields", aMapWithSize(fields.length));
@@ -32,10 +32,15 @@ public final class Errors {
 
     // The original routes answer this way when they can't read a value at all.
     public static ResponseSpecification defaultError(String path) {
-        return new ResponseSpecBuilder()
-                .expectStatusCode(400)
+        return refusal(400)
                 .expectBody("status", equalTo(400))
                 .expectBody("path", equalTo(path))
                 .build();
+    }
+
+    // Without a default parser, an answer with no body, such as a 204, is reported as a missing
+    // content type and the real problem, the wrong status, is never mentioned.
+    private static ResponseSpecBuilder refusal(int status) {
+        return new ResponseSpecBuilder().setDefaultParser(Parser.JSON).expectStatusCode(status);
     }
 }

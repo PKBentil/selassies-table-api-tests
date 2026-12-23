@@ -2,9 +2,12 @@ package com.selassies.apitests;
 
 import com.selassies.apitests.support.ApiTest;
 import com.selassies.apitests.support.Together;
+import io.qameta.allure.Severity;
+import io.qameta.allure.SeverityLevel;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -26,6 +29,8 @@ import static org.hamcrest.Matchers.nullValue;
 
 // The promise that a repeated request never makes a second reservation. RT-01 and RT-02 are the
 // tests the plan names as proof.
+@Order(1)
+@Severity(SeverityLevel.BLOCKER)
 @DisplayName("Safe to retry")
 class SafeRetryTest extends ApiTest {
 
