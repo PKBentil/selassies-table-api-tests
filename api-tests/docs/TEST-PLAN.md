@@ -99,19 +99,23 @@ deprecated `POST /api/reservations`.
 | ID | Do this | Expect |
 |---|---|---|
 | RT-01 | Reserve. Send the identical request again with the same key | Both 201, with the same `id`, body and `Location`. Only the second has `Idempotent-Replayed: true`. The list for that date shows **one** reservation for the table. Its history shows one `CREATED` event |
-| RT-02 | Send 20 identical requests at once, with the same key | All 201 with the same `id`. Exactly one has no `Idempotent-Replayed` header. **One** reservation in the list |
+| RT-02 | Send 20 identical requests at once, with the same key. Repeat for 40 rounds | Every round: all 201 with the same `id`. Exactly one has no `Idempotent-Replayed` header. **One** reservation in the list |
 | RT-03 | Reserve. Repeat with the same key but a party of 3 | 422 `IDEMPOTENCY_KEY_REUSED`. The first reservation is unchanged |
 | RT-04 | Reserve. Repeat with the phone written as `0244000111` | 201 with the same `id`, because it's the same number |
 | RT-05 | The second diner is refused (CF-01). Cancel the first booking. The second diner retries with their same key | 201 with a new `id` and no replay header, because refusals aren't remembered |
 | RT-06 | Reserve with no key | 400 `IDEMPOTENCY_KEY_REQUIRED`, `fields` names `Idempotency-Key`, nothing is booked |
 | RT-07 | Reserve with the key `not-a-uuid` | 400 `IDEMPOTENCY_KEY_INVALID`, `fields` names `Idempotency-Key`, nothing is booked |
 
+Why 40 rounds: the moment in which a careless API double-books is very short. Against a copy of the API with its locks
+removed, a single round caught the problem in only 2 of 6 runs. With 40 rounds, all 12 runs caught it, by round 6 at the
+latest.
+
 ### 6.2 Table already taken (critical)
 
 | ID | Do this | Expect |
 |---|---|---|
 | CF-01 | Reserve. The second diner reserves the same table and time | 409 `TABLE_ALREADY_BOOKED`. The list still shows only the first diner's reservation, unchanged |
-| CF-02 | 20 diners, each with their own key, reserve the same table and time at once | Exactly one 201 and nineteen 409. **One** reservation in the list |
+| CF-02 | 20 diners, each with their own key, reserve the same table and time at once. Repeat for 40 rounds | Every round: exactly one 201 and nineteen 409. **One** reservation in the list |
 | CF-03 | Booked at 19:00. Try 17:01 and 20:59 | Both 409, because a sitting lasts two hours |
 | CF-04 | Booked at 19:00. Try 17:00 and 21:00 | Both 201 |
 | CF-05 | Reserve the same time at a different table | 201 |
@@ -203,7 +207,7 @@ If either test fails because the API now refuses, that's good news. Update the c
 ## 8. Not tested
 
 - **What happens after a restart.** The API keeps everything in memory, so its data is lost.
-- **Speed and heavy load.** Twenty requests at once checks correctness, not performance.
+- **Speed and heavy load.** Twenty requests at once check correctness, not performance.
 - **Login and permissions.** The API has none.
 - **The 500 error.** We know of no request that causes one.
 - **Keys being forgotten after 24 hours.** It would need a second copy of the API with a shorter setting.
