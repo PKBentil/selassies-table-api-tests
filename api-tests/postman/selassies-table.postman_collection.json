@@ -1,0 +1,1434 @@
+{
+  "info": {
+    "name": "Selassie's Table API",
+    "description": "Every endpoint of the reservation API, for exploring by hand. Start the API, then run the folders from 1 to 7. The IDs in the names match docs/TEST-PLAN.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Tables",
+      "description": "Creates the table that every later folder uses.",
+      "item": [
+        {
+          "name": "TB-04 Add a table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Location leads to it\", () => pm.expect(pm.response.headers.get(\"Location\")).to.match(new RegExp(\"/api/tables/\" + pm.response.json().id + \"$\")));",
+                  "pm.test(\"The details match\", () => pm.expect(pm.response.json()).to.include({ label: \"QA table\", seats: 4, area: \"QA\" }));",
+                  "pm.collectionVariables.set(\"tableId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables",
+            "description": "Run this first. It saves the new table's ID for the other requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"QA table\",\n  \"seats\": 4,\n  \"area\": \"QA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TB-01 List the tables",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"The new table is listed\", () => pm.expect(pm.response.json().map(t => t.id)).to.include(pm.collectionVariables.get(\"tableId\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tables",
+            "description": "Every table, including the new one."
+          }
+        },
+        {
+          "name": "TB-02 Fetch the table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"The details match\", () => pm.expect(pm.response.json()).to.include({ label: \"QA table\", seats: 4, area: \"QA\" }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tables/{{tableId}}",
+            "description": "One table by ID."
+          }
+        },
+        {
+          "name": "TB-07 Change the table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"The new values are returned\", () => pm.expect(pm.response.json()).to.include({ label: \"QA table 2\", seats: 4, area: \"Terrace\" }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables/{{tableId}}",
+            "description": "Replaces the label and area. It keeps 4 seats, which later requests rely on.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"QA table 2\",\n  \"seats\": 4,\n  \"area\": \"Terrace\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TB-05 Add a table with bad values",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is VALIDATION_FAILED\", () => pm.expect(error.code).to.eql(\"VALIDATION_FAILED\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));",
+                  "pm.test(\"It names what is wrong: label, seats, area\", () => pm.expect(error.fields).to.have.all.keys(\"label\", \"seats\", \"area\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables",
+            "description": "Blank label, blank area and no seats.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"\",\n  \"seats\": 0,\n  \"area\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TB-06 Add a table with broken JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"It has the DefaultError shape\", () => pm.expect(pm.response.json()).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"path\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables",
+            "description": "The original routes answer unreadable input with a different error shape.",
+            "body": {
+              "mode": "raw",
+              "raw": "{",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "TB-03 Fetch a table that doesn't exist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is TABLE_NOT_FOUND\", () => pm.expect(error.code).to.eql(\"TABLE_NOT_FOUND\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tables/999999999",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Reserve a table",
+      "description": "The new route, including the promise that a repeated request never books twice.",
+      "item": [
+        {
+          "name": "AV-01 Search for free tables",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const tables = pm.response.json();",
+                  "pm.test(\"Our table is free\", () => pm.expect(tables.map(t => t.id)).to.include(pm.collectionVariables.get(\"tableId\")));",
+                  "pm.test(\"Smallest first\", () => pm.expect(tables.map(t => t.seats)).to.eql(tables.map(t => t.seats).sort((a, b) => a - b)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tables/availability?date={{bookingDate}}&time=19:00&partySize=2",
+            "description": "Free tables that are big enough, smallest first."
+          }
+        },
+        {
+          "name": "AV-04 Search without saying what for",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is VALIDATION_FAILED\", () => pm.expect(error.code).to.eql(\"VALIDATION_FAILED\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));",
+                  "pm.test(\"It names what is wrong: date, time, partySize\", () => pm.expect(error.fields).to.have.all.keys(\"date\", \"time\", \"partySize\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tables/availability",
+            "description": ""
+          }
+        },
+        {
+          "name": "RV-01 Reserve the table",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"bookingKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Location leads to it\", () => pm.expect(pm.response.headers.get(\"Location\")).to.match(new RegExp(\"/api/reservations/\" + pm.response.json().id + \"$\")));",
+                  "pm.test(\"It is confirmed, with the phone tidied up\", () => pm.expect(pm.response.json()).to.include({ status: \"CONFIRMED\", partySize: 2, guestName: \"Ama Mensah\", phone: \"0244000111\" }));",
+                  "pm.test(\"It is not a replay\", () => pm.expect(pm.response.headers.has(\"Idempotent-Replayed\")).to.eql(false));",
+                  "pm.collectionVariables.set(\"reservationId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{bookingKey}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables/{{tableId}}/reservations",
+            "description": "Makes a new key, then books. The key is saved so the next request can repeat it.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"19:00\",\n  \"partySize\": 2,\n  \"guestName\": \"Ama Mensah\",\n  \"phone\": \"024 400 0111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RT-01 Send the same request again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"It is the same reservation\", () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"reservationId\")));",
+                  "pm.test(\"It is marked as a replay\", () => pm.expect(pm.response.headers.get(\"Idempotent-Replayed\")).to.eql(\"true\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{bookingKey}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables/{{tableId}}/reservations",
+            "description": "The same key and the same details, as when the app got no answer. You get the first answer back.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"19:00\",\n  \"partySize\": 2,\n  \"guestName\": \"Ama Mensah\",\n  \"phone\": \"024 400 0111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RT-01 Check there is only one reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const mine = pm.response.json().filter(r => r.tableId === pm.collectionVariables.get(\"tableId\"));",
+                  "pm.test(\"The table has exactly one\", () => pm.expect(mine).to.have.lengthOf(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations?date={{bookingDate}}",
+            "description": "The proof that the retry booked nothing."
+          }
+        },
+        {
+          "name": "RT-03 Same key, different party size",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 422\", () => pm.response.to.have.status(422));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is IDEMPOTENCY_KEY_REUSED\", () => pm.expect(error.code).to.eql(\"IDEMPOTENCY_KEY_REUSED\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{bookingKey}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables/{{tableId}}/reservations",
+            "description": "A key belongs to one booking, so this is refused.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"19:00\",\n  \"partySize\": 3,\n  \"guestName\": \"Ama Mensah\",\n  \"phone\": \"024 400 0111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RT-06 Reserve without a key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is IDEMPOTENCY_KEY_REQUIRED\", () => pm.expect(error.code).to.eql(\"IDEMPOTENCY_KEY_REQUIRED\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));",
+                  "pm.test(\"It names what is wrong: Idempotency-Key\", () => pm.expect(error.fields).to.have.all.keys(\"Idempotency-Key\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables/{{tableId}}/reservations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"12:00\",\n  \"partySize\": 2,\n  \"guestName\": \"Ama Mensah\",\n  \"phone\": \"024 400 0111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RT-07 Reserve with a key that isn't a UUID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is IDEMPOTENCY_KEY_INVALID\", () => pm.expect(error.code).to.eql(\"IDEMPOTENCY_KEY_INVALID\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));",
+                  "pm.test(\"It names what is wrong: Idempotency-Key\", () => pm.expect(error.fields).to.have.all.keys(\"Idempotency-Key\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "not-a-uuid"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables/{{tableId}}/reservations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"12:00\",\n  \"partySize\": 2,\n  \"guestName\": \"Ama Mensah\",\n  \"phone\": \"024 400 0111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RV-03 Too many people for the table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 422\", () => pm.response.to.have.status(422));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is PARTY_TOO_LARGE\", () => pm.expect(error.code).to.eql(\"PARTY_TOO_LARGE\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables/{{tableId}}/reservations",
+            "description": "Five people at a table with four seats.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"12:00\",\n  \"partySize\": 5,\n  \"guestName\": \"Ama Mensah\",\n  \"phone\": \"024 400 0111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RV-04 Reserve with nothing filled in",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is VALIDATION_FAILED\", () => pm.expect(error.code).to.eql(\"VALIDATION_FAILED\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));",
+                  "pm.test(\"It names what is wrong: date, time, partySize, guestName, phone\", () => pm.expect(error.fields).to.have.all.keys(\"date\", \"time\", \"partySize\", \"guestName\", \"phone\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables/{{tableId}}/reservations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RV-08 Reserve a table that doesn't exist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is TABLE_NOT_FOUND\", () => pm.expect(error.code).to.eql(\"TABLE_NOT_FOUND\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables/999999999/reservations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"19:00\",\n  \"partySize\": 2,\n  \"guestName\": \"Ama Mensah\",\n  \"phone\": \"024 400 0111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Table already taken",
+      "description": "Other diners try for the same table. Run folder 2 first.",
+      "item": [
+        {
+          "name": "CF-01 A second diner wants the same time",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is TABLE_ALREADY_BOOKED\", () => pm.expect(error.code).to.eql(\"TABLE_ALREADY_BOOKED\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables/{{tableId}}/reservations",
+            "description": "A different diner has a different key, so this is a clash and not a retry.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"19:00\",\n  \"partySize\": 2,\n  \"guestName\": \"Kofi Boateng\",\n  \"phone\": \"024 400 0222\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CF-01 Check the first booking is untouched",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const mine = pm.response.json().filter(r => r.tableId === pm.collectionVariables.get(\"tableId\"));",
+                  "pm.test(\"Only the first diner is booked\", () => pm.expect(mine.map(r => r.guestName)).to.eql([\"Ama Mensah\"]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations?date={{bookingDate}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "CF-03 One minute before the table is free",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is TABLE_ALREADY_BOOKED\", () => pm.expect(error.code).to.eql(\"TABLE_ALREADY_BOOKED\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables/{{tableId}}/reservations",
+            "description": "A sitting lasts two hours, so 19:00 still holds the table at 20:59.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"20:59\",\n  \"partySize\": 2,\n  \"guestName\": \"Kofi Boateng\",\n  \"phone\": \"024 400 0222\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CF-04 As soon as the table is free",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"It is confirmed\", () => pm.expect(pm.response.json().status).to.eql(\"CONFIRMED\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tables/{{tableId}}/reservations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"21:00\",\n  \"partySize\": 2,\n  \"guestName\": \"Kofi Boateng\",\n  \"phone\": \"024 400 0222\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "AV-02 The search leaves out the taken table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Our table is not offered\", () => pm.expect(pm.response.json().map(t => t.id)).to.not.include(pm.collectionVariables.get(\"tableId\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tables/availability?date={{bookingDate}}&time=19:00&partySize=2",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Reservations",
+      "description": "Listing, fetching and changing. Run folder 2 first.",
+      "item": [
+        {
+          "name": "RS-01 List every reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ours is listed\", () => pm.expect(pm.response.json().map(r => r.id)).to.include(pm.collectionVariables.get(\"reservationId\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations",
+            "description": ""
+          }
+        },
+        {
+          "name": "RS-02 List one date",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Every one is on that date\", () => pm.response.json().forEach(r => pm.expect(r.date).to.eql(pm.collectionVariables.get(\"bookingDate\"))));",
+                  "pm.test(\"Ours is listed\", () => pm.expect(pm.response.json().map(r => r.id)).to.include(pm.collectionVariables.get(\"reservationId\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations?date={{bookingDate}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "RS-03 List a date that can't be read",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"It has the DefaultError shape\", () => pm.expect(pm.response.json()).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"path\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations?date=soon",
+            "description": ""
+          }
+        },
+        {
+          "name": "RS-04 Fetch the reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"It is the right reservation\", () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"reservationId\")));",
+                  "pm.test(\"The details match\", () => pm.expect(pm.response.json()).to.include({ partySize: 2, guestName: \"Ama Mensah\", time: \"19:00:00\" }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "RS-11 Change the reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"It is the right reservation\", () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"reservationId\")));",
+                  "pm.test(\"The new values are returned\", () => pm.expect(pm.response.json()).to.include({ partySize: 3, guestName: \"Ama M. Mensah\" }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableId\": {{tableId}},\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"19:00\",\n  \"partySize\": 3,\n  \"guestName\": \"Ama M. Mensah\",\n  \"phone\": \"024 400 0111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RS-12 Change it to a party of 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is VALIDATION_FAILED\", () => pm.expect(error.code).to.eql(\"VALIDATION_FAILED\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));",
+                  "pm.test(\"It names what is wrong: partySize\", () => pm.expect(error.fields).to.have.all.keys(\"partySize\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableId\": {{tableId}},\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"19:00\",\n  \"partySize\": 0,\n  \"guestName\": \"Ama Mensah\",\n  \"phone\": \"024 400 0111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RS-14 Change one that doesn't exist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is RESERVATION_NOT_FOUND\", () => pm.expect(error.code).to.eql(\"RESERVATION_NOT_FOUND\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservations/999999999",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableId\": {{tableId}},\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"19:00\",\n  \"partySize\": 2,\n  \"guestName\": \"Ama Mensah\",\n  \"phone\": \"024 400 0111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RS-05 Fetch one that doesn't exist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is RESERVATION_NOT_FOUND\", () => pm.expect(error.code).to.eql(\"RESERVATION_NOT_FOUND\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations/999999999",
+            "description": ""
+          }
+        },
+        {
+          "name": "RS-06 Fetch with an ID that can't be read",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"It has the DefaultError shape\", () => pm.expect(pm.response.json()).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"path\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations/abc",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. The old create route",
+      "description": "Deprecated, but the booking app still uses it.",
+      "item": [
+        {
+          "name": "RS-07 Reserve the old way",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Location leads to it\", () => pm.expect(pm.response.headers.get(\"Location\")).to.match(new RegExp(\"/api/reservations/\" + pm.response.json().id + \"$\")));",
+                  "pm.test(\"It says it is being retired\", () => {",
+                  "    pm.response.to.have.header(\"Deprecation\");",
+                  "    pm.response.to.have.header(\"Sunset\");",
+                  "    pm.expect(pm.response.headers.get(\"Link\")).to.include(\"/api/tables/\" + pm.collectionVariables.get(\"tableId\") + \"/reservations\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableId\": {{tableId}},\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"12:00\",\n  \"partySize\": 2,\n  \"guestName\": \"Old Route\",\n  \"phone\": \"024 400 0111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "KR-01 Known risk: it double-books",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"It is still accepted: 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservations",
+            "description": "The table is already taken at 19:00 and this route accepts the booking anyway. The contract allows it, and the owner should know. If this ever returns 409, that is an improvement: update the contract and this check.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableId\": {{tableId}},\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"19:00\",\n  \"partySize\": 2,\n  \"guestName\": \"Old Route\",\n  \"phone\": \"024 400 0111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RS-08 The old way with bad values",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is VALIDATION_FAILED\", () => pm.expect(error.code).to.eql(\"VALIDATION_FAILED\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));",
+                  "pm.test(\"It names what is wrong: guestName, phone, partySize\", () => pm.expect(error.fields).to.have.all.keys(\"guestName\", \"phone\", \"partySize\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableId\": {{tableId}},\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"19:00\",\n  \"partySize\": 0,\n  \"guestName\": \"\",\n  \"phone\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RS-10 The old way at a table that doesn't exist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is TABLE_NOT_FOUND\", () => pm.expect(error.code).to.eql(\"TABLE_NOT_FOUND\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reservations",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableId\": 999999999,\n  \"date\": \"{{bookingDate}}\",\n  \"time\": \"19:00\",\n  \"partySize\": 2,\n  \"guestName\": \"Ama Mensah\",\n  \"phone\": \"024 400 0111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Cancel and history",
+      "description": "Cancelling frees the table but keeps the record.",
+      "item": [
+        {
+          "name": "RS-16 Cancel the reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"There is no body\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "RS-16 It can no longer be fetched",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is RESERVATION_NOT_FOUND\", () => pm.expect(error.code).to.eql(\"RESERVATION_NOT_FOUND\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "RS-17 Cancel it again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is RESERVATION_NOT_FOUND\", () => pm.expect(error.code).to.eql(\"RESERVATION_NOT_FOUND\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "HS-01 Its history is still there",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const events = pm.response.json();",
+                  "pm.test(\"Created, changed, cancelled, in that order\", () => pm.expect(events.map(e => e.type)).to.eql([\"CREATED\", \"UPDATED\", \"CANCELLED\"]));",
+                  "pm.test(\"The first event has the key that was sent\", () => pm.expect(events[0].idempotencyKey).to.eql(pm.collectionVariables.get(\"bookingKey\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/history",
+            "description": ""
+          }
+        },
+        {
+          "name": "HS-02 History of one that doesn't exist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is RESERVATION_NOT_FOUND\", () => pm.expect(error.code).to.eql(\"RESERVATION_NOT_FOUND\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations/999999999/history",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Remove the table",
+      "description": "Run this last.",
+      "item": [
+        {
+          "name": "TB-10 Remove the table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/tables/{{tableId}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "TB-10 It can no longer be fetched",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is TABLE_NOT_FOUND\", () => pm.expect(error.code).to.eql(\"TABLE_NOT_FOUND\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/tables/{{tableId}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "TB-11 Remove one that doesn't exist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "const error = pm.response.json();",
+                  "pm.test(\"Error code is TABLE_NOT_FOUND\", () => pm.expect(error.code).to.eql(\"TABLE_NOT_FOUND\"));",
+                  "pm.test(\"It has the ApiError shape\", () => pm.expect(error).to.include.all.keys(\"timestamp\", \"status\", \"error\", \"code\", \"message\", \"fields\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/tables/999999999",
+            "description": ""
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// 30 days from today, so the booking is always in the future. Accra's time zone is UTC.",
+          "const day = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);",
+          "pm.collectionVariables.set(\"bookingDate\", day.toISOString().slice(0, 10));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "bookingDate",
+      "value": ""
+    },
+    {
+      "key": "tableId",
+      "value": ""
+    },
+    {
+      "key": "reservationId",
+      "value": ""
+    },
+    {
+      "key": "bookingKey",
+      "value": ""
+    }
+  ]
+}
