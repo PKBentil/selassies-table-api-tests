@@ -32,6 +32,9 @@ public final class TestData {
         return with(with(booking(), "guestName", "Kofi Boateng"), "phone", "024 400 0222");
     }
 
+    // The original routes take the table in the body, not in the address.
+    public static Map<String, Object> oldRouteBooking(int tableId) { return with(booking(), "tableId", tableId); }
+
     // A copy with one value changed.
     public static Map<String, Object> with(Map<String, Object> body, String field, Object value) {
         Map<String, Object> copy = new LinkedHashMap<>(body);
