@@ -45,6 +45,8 @@ public final class TestData {
     // Worked out on each run: a fixed date would one day be in the past.
     public static String bookingDate() { return LocalDate.now(RESTAURANT_TIME).plusDays(30).toString(); }
 
+    public static String yesterday() { return LocalDate.now(RESTAURANT_TIME).minusDays(1).toString(); }
+
     // One per booking attempt. Send the same one again only to test a retry.
     public static String newKey() { return UUID.randomUUID().toString(); }
 }

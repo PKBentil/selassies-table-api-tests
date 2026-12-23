@@ -44,8 +44,11 @@ public abstract class ApiTest {
     protected static RequestSpecification given() { return RestAssured.given().spec(API); }
 
     // Every test makes its own table, so tests never get in each other's way.
-    protected static int newTable() {
-        return given().contentType(ContentType.JSON).body(TestData.table()).post("/api/tables")
+    protected static int newTable() { return newTable(4); }
+
+    protected static int newTable(int seats) {
+        return given().contentType(ContentType.JSON).body(TestData.with(TestData.table(), "seats", seats))
+                .post("/api/tables")
                 .then().statusCode(201).extract().path("id");
     }
 
