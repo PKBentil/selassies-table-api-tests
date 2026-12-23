@@ -9,7 +9,8 @@ import org.junit.jupiter.api.BeforeAll;
 
 import java.net.ConnectException;
 
-// What every API test starts from: where the API is, and a request that is recorded in the report.
+// What every API test starts from: where the API is, and a request whose response is checked against
+// the contract and recorded in the report.
 public abstract class ApiTest {
 
     private static final String BASE_URL =
@@ -18,6 +19,8 @@ public abstract class ApiTest {
     private static final RequestSpecification API = new RequestSpecBuilder()
             .setBaseUri(BASE_URL)
             .setAccept(ContentType.JSON)
+            // The contract check goes first, so that a response it rejects is still in the report.
+            .addFilter(new ContractFilter())
             .addFilter(new AllureRestAssured())
             .build();
 
@@ -37,4 +40,10 @@ public abstract class ApiTest {
     }
 
     protected static RequestSpecification given() { return RestAssured.given().spec(API); }
+
+    // Every test makes its own table, so tests never get in each other's way.
+    protected static int newTable() {
+        return given().contentType(ContentType.JSON).body(TestData.table()).post("/api/tables")
+                .then().statusCode(201).extract().path("id");
+    }
 }

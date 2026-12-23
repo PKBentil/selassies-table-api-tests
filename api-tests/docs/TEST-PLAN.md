@@ -59,8 +59,9 @@ For every response, check all of these:
 - the **shape**: the body matches the contract's schema
 - the **values**: every field the contract lists is present and right
 
-The last check is needed because the contract doesn't mark any response field as required. An empty `{}` would match
-the schema.
+The suite checks the shape of **every** response by itself, and fails on a status the contract doesn't list. The contract
+doesn't mark any response field as required, so on its own it would accept an empty `{}`. The suite therefore treats
+every field the contract lists as required.
 
 **Extra fields are allowed.** The waitlist will add some, and they must not break an unrelated test. So never compare the
 whole raw body.
