@@ -1,0 +1,40 @@
+package com.selassies.apitests.support;
+
+import io.qameta.allure.restassured.AllureRestAssured;
+import io.restassured.RestAssured;
+import io.restassured.builder.RequestSpecBuilder;
+import io.restassured.http.ContentType;
+import io.restassured.specification.RequestSpecification;
+import org.junit.jupiter.api.BeforeAll;
+
+import java.net.ConnectException;
+
+// What every API test starts from: where the API is, and a request that is recorded in the report.
+public abstract class ApiTest {
+
+    private static final String BASE_URL =
+            System.getenv().getOrDefault("API_BASE_URL", "http://localhost:8080");
+
+    private static final RequestSpecification API = new RequestSpecBuilder()
+            .setBaseUri(BASE_URL)
+            .setAccept(ContentType.JSON)
+            .addFilter(new AllureRestAssured())
+            .build();
+
+    // Without this, a forgotten API shows up as a connection error in every single test.
+    @BeforeAll
+    static void apiIsRunning() throws Exception {
+        try {
+            RestAssured.given().baseUri(BASE_URL).get("/api/tables");
+        } catch (Exception e) {
+            // REST Assured passes on the ConnectException without declaring it, so it can't be caught by name.
+            if (!(e instanceof ConnectException)) {
+                throw e;
+            }
+            throw new IllegalStateException("No API answered at " + BASE_URL
+                    + ". Start it first, or set API_BASE_URL to where it is running.", e);
+        }
+    }
+
+    protected static RequestSpecification given() { return RestAssured.given().spec(API); }
+}
