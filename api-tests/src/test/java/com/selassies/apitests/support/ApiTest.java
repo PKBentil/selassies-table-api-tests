@@ -1,6 +1,5 @@
 package com.selassies.apitests.support;
 
-import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
@@ -24,7 +23,7 @@ public abstract class ApiTest {
             .setAccept(ContentType.JSON)
             // The contract check goes first, so that a response it rejects is still in the report.
             .addFilter(new ContractFilter())
-            .addFilter(new AllureRestAssured())
+            .addFilter(new ReportFilter())
             .build();
 
     // Checked against the contract, but left out of the report: for tests that send hundreds of requests.
