@@ -4,10 +4,12 @@ import io.qameta.allure.restassured.AllureRestAssured;
 import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.http.ContentType;
+import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import org.junit.jupiter.api.BeforeAll;
 
 import java.net.ConnectException;
+import java.util.Map;
 
 // What every API test starts from: where the API is, and a request whose response is checked against
 // the contract and recorded in the report.
@@ -44,6 +46,18 @@ public abstract class ApiTest {
     // Every test makes its own table, so tests never get in each other's way.
     protected static int newTable() {
         return given().contentType(ContentType.JSON).body(TestData.table()).post("/api/tables")
+                .then().statusCode(201).extract().path("id");
+    }
+
+    // Sends a booking to the new route. The test decides what the answer should be.
+    protected static Response reserve(int tableId, String key, Map<String, Object> booking) {
+        return given().contentType(ContentType.JSON).header("Idempotency-Key", key).body(booking)
+                .post("/api/tables/{tableId}/reservations", tableId);
+    }
+
+    // For tests that need a reservation to exist but aren't about making one.
+    protected static int newReservation(int tableId) {
+        return reserve(tableId, TestData.newKey(), TestData.booking())
                 .then().statusCode(201).extract().path("id");
     }
 }
