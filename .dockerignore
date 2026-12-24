@@ -3,3 +3,4 @@
 .vscode
 **/target
 api-tests/results
+api-tests/sample-reports

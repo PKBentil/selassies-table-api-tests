@@ -1,11 +1,44 @@
-# Selassie's Table: Reservations API
+# Selassie's Table: API tests
+
+[![API tests](https://github.com/PKBentil/selassies-table-api-tests/actions/workflows/api-tests.yml/badge.svg?branch=main)](https://github.com/PKBentil/selassies-table-api-tests/actions/workflows/api-tests.yml)
+[![Broken copies](https://github.com/PKBentil/selassies-table-api-tests/actions/workflows/broken-copies.yml/badge.svg?branch=main)](https://github.com/PKBentil/selassies-table-api-tests/actions/workflows/broken-copies.yml)
+
+An automated test suite for the restaurant's reservation API, built for the **API Testing Fundamentals** lab. It runs on
+every push and fails if a change breaks the contract, or lets the new reserve route double-book a table or book the same
+diner twice.
+
+**Run it** (needs only Docker):
+
+```bash
+docker compose -f api-tests/compose.yaml up --build --exit-code-from tests
+```
+
+The report is then at `api-tests/results/allure-report/index.html`.
+
+| What | Where |
+| --- | --- |
+| Test plan | [api-tests/docs/TEST-PLAN.md](api-tests/docs/TEST-PLAN.md) |
+| Test note: what is and isn't covered | [api-tests/docs/TEST-NOTE.md](api-tests/docs/TEST-NOTE.md) |
+| Rationale, the waitlist and the improvement | [api-tests/docs/RATIONALE.md](api-tests/docs/RATIONALE.md) |
+| Sample Allure reports | [api-tests/sample-reports](api-tests/sample-reports) |
+| How to run the tests and read the report | [api-tests/README.md](api-tests/README.md) |
+| The REST Assured tests | [api-tests/src/test/java](api-tests/src/test/java/com/selassies/apitests) |
+| Postman collection | [api-tests/postman](api-tests/postman) |
+| Dockerfile | [api-tests/Dockerfile](api-tests/Dockerfile) |
+| Pipeline | [.github/workflows](.github/workflows) |
+
+The API's own code, in `src/`, is unchanged from the previous lab. The rest of this page describes it.
+
+---
+
+# The API being tested
 
 The layered Spring Boot API (Spring Boot 4.1, JDK 21) that Selassie's Table's booking app
 uses, extended for the **Spring Web Fundamentals** applied lab with a retry-safe
 **reserve-a-table** feature, reservation history and a table-availability search.
 It stores data in memory.
 
-## Read these
+## The API's documents
 
 | Document | What it covers |
 | --- | --- |

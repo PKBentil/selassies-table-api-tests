@@ -3,7 +3,7 @@
 name: selassies-api-tests
 
 services:
-  api:
+  app:
     build:
       context: ..
       dockerfile: api-tests/api.Dockerfile
@@ -19,9 +19,9 @@ services:
       context: ..
       dockerfile: api-tests/Dockerfile
     environment:
-      API_BASE_URL: http://api:8080
+      API_BASE_URL: http://app:8080
     depends_on:
-      api:
+      app:
         condition: service_healthy
     volumes:
       - ./results:/results
