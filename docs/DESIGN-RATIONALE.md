@@ -1,6 +1,6 @@
 # Design Rationale: Reserve-a-Table
 
-*Why the feature is built the way it is. The design itself is in [DESIGN-NOTE.md](DESIGN-NOTE.md), the contract in [openapi.yaml](openapi.yaml), and what the tests do and don't prove in [TEST-NOTE.md](TEST-NOTE.md).*
+*Why the feature is built the way it is. The design itself is in [DESIGN-NOTE.md](DESIGN-NOTE.md), the contract in [openapi.yaml](openapi.yaml), and what the tests do and don't prove in [SPRING-WEB-TEST-NOTE.md](SPRING-WEB-TEST-NOTE.md).*
 
 ## 1. The retry mechanism
 

@@ -22,7 +22,7 @@ Number 1 was a risk, not a live bug: the service already held its lock around th
 
 | Issue | Why |
 |---|---|
-| Some retry rules have no HTTP test in the repository | The tests exist, but the company secret scan flags their sample UUIDs as API keys, so the file is held back. See [TEST-NOTE.md](TEST-NOTE.md). |
+| Some retry rules have no HTTP test in the repository | The tests exist, but the company secret scan flags their sample UUIDs as API keys, so the file is held back. See [SPRING-WEB-TEST-NOTE.md](SPRING-WEB-TEST-NOTE.md). |
 | History shows guest names and phone numbers without a login | The whole app has no login. It is listed as a production need in [DESIGN-RATIONALE.md](DESIGN-RATIONALE.md), section 5. |
 | Old commit messages: a typo, a vague subject and bare merge messages | They are already merged into `main`. Fixing them would mean rewriting shared history. |
-| Spring restarts between API tests | It follows the original test classes and gives every test a clean start. See [TEST-NOTE.md](TEST-NOTE.md). |
+| Spring restarts between API tests | It follows the original test classes and gives every test a clean start. See [SPRING-WEB-TEST-NOTE.md](SPRING-WEB-TEST-NOTE.md). |

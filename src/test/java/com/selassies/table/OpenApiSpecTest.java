@@ -6,6 +6,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -34,12 +35,18 @@ class OpenApiSpecTest {
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         // Git may check the file out with Windows line endings.
         String committed = Files.readString(COMMITTED).replace("\r\n", "\n");
-        if (!committed.equals(published)) {
+        String advice = committed.equals(published) ? "" : saveForReview(published);
+        assertThat(committed).as("docs/openapi.yaml is out of date. %s", advice).isEqualTo(published);
+    }
+
+    // Only a convenience, so failing to save must not hide the real problem: the difference itself.
+    private static String saveForReview(String published) {
+        try {
             Files.createDirectories(GENERATED.getParent());
             Files.writeString(GENERATED, published);
+            return "If the API change is deliberate, copy " + GENERATED + " over it";
+        } catch (IOException e) {
+            return "What the API now publishes could not be saved to " + GENERATED + ": " + e;
         }
-        assertThat(committed)
-                .as("docs/openapi.yaml is out of date. If the API change is deliberate, copy %s over it", GENERATED)
-                .isEqualTo(published);
     }
 }

@@ -27,7 +27,8 @@ The report is then at `api-tests/results/allure-report/index.html`.
 | Dockerfile | [api-tests/Dockerfile](api-tests/Dockerfile) |
 | Pipeline | [.github/workflows](.github/workflows) |
 
-The API's own code, in `src/`, is unchanged from the previous lab. The rest of this page describes it.
+The API itself, everything in `src/main/`, was written in the previous lab (Spring Web Fundamentals). This lab tests it and
+changes none of it. The rest of this page describes it.
 
 ---
 
@@ -44,7 +45,7 @@ It stores data in memory.
 | --- | --- |
 | [docs/DESIGN-NOTE.md](docs/DESIGN-NOTE.md) | The API design: resources, URIs, verbs, status codes, and exactly what happens when the same request arrives twice |
 | [docs/DESIGN-RATIONALE.md](docs/DESIGN-RATIONALE.md) | Why this retry mechanism and these status codes, how the waitlist fits without a rewrite, and the improvement's business case |
-| [docs/TEST-NOTE.md](docs/TEST-NOTE.md) | What the tests prove, and what they don't |
+| [docs/SPRING-WEB-TEST-NOTE.md](docs/SPRING-WEB-TEST-NOTE.md) | The previous lab: what the API's own tests prove, and what they don't |
 | [docs/HYGIENE-FIXES.md](docs/HYGIENE-FIXES.md) | The hygiene-check issues, ranked by how critical they were, with the fix for each |
 | [docs/openapi.yaml](docs/openapi.yaml) | The API contract, error shapes included. A test keeps it in step with the code. |
 

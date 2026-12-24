@@ -13,7 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+// Once is enough: both tests change data, but neither depends on what the other leaves behind.
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class DeprecationApiTest {
 
     private static final String BODY = """

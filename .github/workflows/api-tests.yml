@@ -20,6 +20,9 @@ jobs:
 
       - name: Run the tests
         run: docker compose -f api-tests/compose.yaml up --build --exit-code-from tests
+        env:
+          # A repository variable of this name changes how often the rush tests repeat. Without it: 40
+          RACE_ROUNDS: ${{ vars.RACE_ROUNDS }}
 
       # The steps below also run after a failure, because that is when the report matters most.
       - name: Show the result on this run's page
