@@ -1,9 +1,19 @@
 # API tests
 
+[![API tests](https://github.com/PKBentil/selassies-table-api-tests/actions/workflows/api-tests.yml/badge.svg?branch=main)](https://github.com/PKBentil/selassies-table-api-tests/actions/workflows/api-tests.yml)
+
 Automated tests for the Selassie's Table reservation API. They call the running API over HTTP, as the booking app does.
 This is a separate Maven project, so the app's own build doesn't change.
 
 [docs/TEST-PLAN.md](docs/TEST-PLAN.md) says what is tested. Each test's name starts with its ID from the plan.
+
+## On every push
+
+GitHub Actions builds the API from the commit that was pushed and runs the whole suite against it, using the same Docker
+command as below. A failed test fails the run. See [the workflow](../.github/workflows/api-tests.yml).
+
+To read the report, open the run on the repository's **Actions** tab. The page says how many tests passed or failed, and
+**test-report.html** is under Artifacts. It is saved whether the tests passed or not.
 
 ## Run them in Docker
 
@@ -46,8 +56,8 @@ The tests call `http://localhost:8080`. To use another address, set the `API_BAS
 ## Read the report
 
 Every run makes an Allure report, passed or failed: `target/allure-report/index.html`, or `results/allure-report/index.html`
-if you used Docker. Open it with a double click. That one
-file is the whole report, so you can also send it to someone.
+if you used Docker. Open it with a double click. That one file is the whole report, so you can also send it to
+someone.
 
 Failed tests are marked in red. Open one to see what was expected, what came back, and every request the test sent.
 
