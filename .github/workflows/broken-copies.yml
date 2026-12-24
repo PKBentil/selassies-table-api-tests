@@ -1,0 +1,22 @@
+# Tests the tests: breaks copies of the API on purpose and checks that the suite notices each one.
+# It is separate from "API tests" because a failure here means something else: the API may be fine, but
+# the suite has a gap.
+name: Broken copies
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  broken-copies:
+    name: Check that the suite notices a broken API
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      # Writes its results as a table on this run's page
+      - run: bash api-tests/broken-copies/check.sh

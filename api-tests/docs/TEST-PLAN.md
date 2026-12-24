@@ -219,4 +219,7 @@ Docker. So any change to the API or to the tests is checked before it can reach 
 
 Any failed test fails the run. The Allure report is saved with every run, passed or failed.
 
+A second workflow tests the suite itself. It breaks copies of the API in four ways and checks that the named tests fail:
+CF-01, CF-02, RT-01, RT-02 and TB-02. See `api-tests/broken-copies/`.
+
 The suite is finished when every scenario above is automated and passing, except those in section 8.

@@ -1,0 +1,14 @@
+The check that a table is already taken is gone, so two parties can get the same table.
+
+Must fail: CF-01 DoubleBookingTest.aSecondDinerCannotTakeABookedTable
+
+--- a/src/main/java/com/selassies/table/service/ReservationService.java
++++ b/src/main/java/com/selassies/table/service/ReservationService.java
+@@ -101,7 +101,6 @@
+             if (!canSeat(table, request.partySize())) {
+                 throw new PartyTooLargeException(tableId, table.getSeats(), request.partySize());
+             }
+-            slots.requireFree(tableId, request.date().atTime(request.time()));
+ 
+             Instant now = clock.instant();
+             Reservation saved = reservations.save(Reservation.confirmed(tableId, request.date(), request.time(),

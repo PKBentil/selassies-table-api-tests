@@ -1,0 +1,3 @@
+# These run on Linux, inside or for Docker
+*.sh text eol=lf
+*.patch text eol=lf

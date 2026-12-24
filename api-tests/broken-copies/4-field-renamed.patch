@@ -1,0 +1,12 @@
+A table's "seats" is sent as "capacity", which breaks the contract the booking app relies on.
+
+Must fail: TB-02 TableTest.fetchingATableReturnsItsDetails
+
+--- a/src/main/java/com/selassies/table/dto/TableResponse.java
++++ b/src/main/java/com/selassies/table/dto/TableResponse.java
+@@ -1,4 +1,4 @@
+ package com.selassies.table.dto;
+ 
+-public record TableResponse(Long id, String label, int seats, String area) {
++public record TableResponse(Long id, String label, @com.fasterxml.jackson.annotation.JsonProperty("capacity") int seats, String area) {
+ }
