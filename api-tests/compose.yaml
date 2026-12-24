@@ -20,6 +20,7 @@ services:
       dockerfile: api-tests/Dockerfile
     environment:
       API_BASE_URL: http://app:8080
+      RACE_ROUNDS: ${RACE_ROUNDS:-40}
     depends_on:
       app:
         condition: service_healthy

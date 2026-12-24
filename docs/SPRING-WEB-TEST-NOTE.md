@@ -1,4 +1,7 @@
-# Test Note: What Is and Isn't Covered
+# Test Note for the Previous Lab: What Is and Isn't Covered
+
+This is about the API's own tests, from the Spring Web Fundamentals lab. For the API test suite, see
+[its test note](../api-tests/docs/TEST-NOTE.md).
 
 Run everything with `mvn test`. **79 tests, all passing.** The 13 original tests in `ReservationApiTest` and `TableApiTest` pass unedited.
 
@@ -35,5 +38,5 @@ Run everything with `mvn test`. **79 tests, all passing.** The 13 original tests
 
 ## Why each API test class restarts Spring between tests
 
-The API tests use `@DirtiesContext(AFTER_EACH_TEST_METHOD)`, as the two original test classes already did. Every test starts from the same seeded restaurant, with no reservation or key left over from another test. Resetting the stores in a `@BeforeEach` would be faster, but it would need a reset method on each repository that exists only for tests. With fewer than 100 tests, a clean start each time is worth the extra seconds.
+The API tests use `@DirtiesContext(AFTER_EACH_TEST_METHOD)`, as the two original test classes already did. `DeprecationApiTest` restarts once, after both its tests, because neither depends on what the other leaves behind. Every test starts from the same seeded restaurant, with no reservation or key left over from another test. Resetting the stores in a `@BeforeEach` would be faster, but it would need a reset method on each repository that exists only for tests. With fewer than 100 tests, a clean start each time is worth the extra seconds.
 

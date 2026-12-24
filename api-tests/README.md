@@ -55,6 +55,7 @@ You need Java 21 or later, and Maven.
 The first run also downloads the report tool, which can take a few minutes. After that, a run takes about two minutes.
 
 The tests call `http://localhost:8080`. To use another address, set the `API_BASE_URL` environment variable.
+The two rush tests repeat 40 times. To change that, here or in Docker, set `RACE_ROUNDS`.
 
 ## Would the tests notice a broken API?
 
