@@ -1,0 +1,58 @@
+# Builds the API from the commit that was pushed and runs the whole test suite against it.
+# A failed test fails this run. The report is saved either way.
+name: API tests
+
+on:
+  push:
+  # Adds a "Run workflow" button, to run it without a push
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    name: Run the API test suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Run the tests
+        run: docker compose -f api-tests/compose.yaml up --build --exit-code-from tests
+
+      # The steps below also run after a failure, because that is when the report matters most.
+      - name: Show the result on this run's page
+        if: ${{ !cancelled() }}
+        run: |
+          counts=api-tests/results/failsafe-reports/failsafe-summary.xml
+          if [ ! -f "$counts" ]; then
+            echo "## The tests could not run" >> "$GITHUB_STEP_SUMMARY"
+            echo "There is no report. The log of the step \"Run the tests\" says why." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          count() { sed -n "s:.*<$1>\([0-9]*\)</$1>.*:\1:p" "$counts"; }
+          failed=$(( $(count failures) + $(count errors) ))
+          {
+            if [ "$failed" -eq 0 ]; then echo "## All tests passed"; else echo "## Failed tests: $failed"; fi
+            echo "Tests run: $(count completed). For the details, open **test-report.html** under Artifacts below."
+          } >> "$GITHUB_STEP_SUMMARY"
+          cp api-tests/results/allure-report/index.html test-report.html
+
+      - name: Save the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          path: test-report.html
+          # One file, not a zip, so it opens straight from the run's page
+          archive: false
+          if-no-files-found: error
+
+      - name: Save the raw results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: raw-test-results
+          path: |
+            api-tests/results/allure-results
+            api-tests/results/failsafe-reports

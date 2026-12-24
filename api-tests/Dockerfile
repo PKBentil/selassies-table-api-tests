@@ -23,5 +23,6 @@ COPY api-tests/src api-tests/src
 
 # Runs everything, copies the results to /results whether or not the tests passed, and then ends with
 # the tests' own exit code, so that a failure is never hidden. Old results are removed first: if the run
-# can't even start, there must be no earlier report to mistake for a new one.
-CMD ["sh", "-c", "mkdir -p /results && rm -rf /results/*; mvn -B -o -f api-tests/pom.xml clean verify; code=$?; cp -r api-tests/target/allure-report api-tests/target/allure-results api-tests/target/failsafe-reports /results/; exit $code"]
+# can't even start, there must be no earlier report to mistake for a new one. Allure's files are private
+# to this container's user, so they are opened up for whoever collects them, such as GitHub Actions.
+CMD ["sh", "-c", "mkdir -p /results && rm -rf /results/*; mvn -B -o -f api-tests/pom.xml clean verify; code=$?; cp -r api-tests/target/allure-report api-tests/target/allure-results api-tests/target/failsafe-reports /results/; chmod -R a+rX /results; exit $code"]
