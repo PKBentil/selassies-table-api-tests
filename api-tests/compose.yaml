@@ -1,0 +1,27 @@
+# Builds the API and the test suite, runs one against the other, and ends with the tests' result:
+#   docker compose -f api-tests/compose.yaml up --build --exit-code-from tests
+name: selassies-api-tests
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: api-tests/api.Dockerfile
+    # The tests wait for this, so they never start before the API is ready.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/api/tables"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  tests:
+    build:
+      context: ..
+      dockerfile: api-tests/Dockerfile
+    environment:
+      API_BASE_URL: http://api:8080
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - ./results:/results
