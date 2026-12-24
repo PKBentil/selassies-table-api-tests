@@ -53,6 +53,28 @@ The first run also downloads the report tool, which can take a few minutes. Afte
 
 The tests call `http://localhost:8080`. To use another address, set the `API_BASE_URL` environment variable.
 
+## Would the tests notice a broken API?
+
+A suite that passes only shows that it found nothing. To show that it *would* find a double booking, we break copies of the
+API on purpose and check that the right tests fail. The real code never changes.
+
+| What we break | Tests that must fail |
+|---|---|
+| The check that a table is already taken | CF-01 |
+| Remembering requests that were already handled | RT-01 |
+| The locks that stop requests from overlapping | CF-02 and RT-02 |
+| The name of a field in the contract | TB-02 |
+
+GitHub does this on every push, in a separate workflow called **Broken copies**. To do it yourself, with Docker running, use
+this command in Git Bash or on Linux or a Mac:
+
+```
+bash api-tests/broken-copies/check.sh
+```
+
+It takes about four minutes. Each `.patch` file in `broken-copies/` is one breakage, and says at the top what it breaks and
+which tests must notice. To add one, add a file. If the API's code changes and a patch no longer fits, the check says so.
+
 ## Read the report
 
 Every run makes an Allure report, passed or failed: `target/allure-report/index.html`, or `results/allure-report/index.html`

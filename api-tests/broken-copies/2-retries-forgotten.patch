@@ -1,0 +1,14 @@
+The API forgets the keys it has seen, so a repeated request is treated as a new one.
+
+Must fail: RT-01 SafeRetryTest.sendingTheSameRequestTwiceMakesOneReservation
+
+--- a/src/main/java/com/selassies/table/service/IdempotencyStore.java
++++ b/src/main/java/com/selassies/table/service/IdempotencyStore.java
+@@ -62,7 +62,6 @@
+             return new Outcome(earlier.reservation(), true);
+         }
+         Reservation created = firstAttempt.get();
+-        records.save(new IdempotencyRecord(key, fingerprint, created, clock.instant()));
+         return new Outcome(created, false);
+     }
+ }

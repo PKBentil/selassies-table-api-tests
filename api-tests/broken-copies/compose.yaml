@@ -1,0 +1,8 @@
+# Used with ../compose.yaml by check.sh: runs the same test suite against a broken copy of the API.
+services:
+  api:
+    image: selassies-broken-api
+    pull_policy: never
+  tests:
+    volumes: !override
+      - ./results/broken-copies:/results

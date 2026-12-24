@@ -1,0 +1,54 @@
+Every rule is still there, but requests can overlap. It only goes wrong when they arrive together.
+
+Must fail: CF-02 DoubleBookingTest.whenTwentyDinersWantATableExactlyOneGetsIt
+Must fail: RT-02 SafeRetryTest.twentyCopiesAtTheSameMomentMakeOneReservation
+
+--- a/src/main/java/com/selassies/table/service/IdempotencyStore.java
++++ b/src/main/java/com/selassies/table/service/IdempotencyStore.java
+@@ -52,7 +52,7 @@
+     // Only a success is remembered: if firstAttempt throws, a retry runs it again from scratch.
+     // Keys older than the lifetime are forgotten here, on purpose: after that a retry counts as a
+     // new request, and the caller's own checks (the slot check for bookings) still apply.
+-    public synchronized Outcome runOnce(UUID key, String fingerprint, Supplier<Reservation> firstAttempt) {
++    public Outcome runOnce(UUID key, String fingerprint, Supplier<Reservation> firstAttempt) {
+         records.deleteStoredUpTo(clock.instant().minus(keyLifetime));
+         IdempotencyRecord earlier = records.findByKey(key).orElse(null);
+         if (earlier != null) {
+--- a/src/main/java/com/selassies/table/service/ReservationService.java
++++ b/src/main/java/com/selassies/table/service/ReservationService.java
+@@ -95,7 +95,7 @@
+     }
+ 
+     private Reservation book(Long tableId, UUID key, ReserveTableRequest request) {
+-        synchronized (writeLock) {
++        synchronized (new Object()) {
+             DiningTable table = tables.findById(tableId).orElseThrow(() -> NotFoundException.table(tableId));
+             requireFuture(request.date(), request.time());
+             if (!canSeat(table, request.partySize())) {
+@@ -114,7 +114,7 @@
+     // The original create. It still accepts a taken slot, because the booking app relies on its
+     // current behaviour; what it saves does count as taken for reserve.
+     public ReservationResponse create(ReservationRequest request) {
+-        synchronized (writeLock) {
++        synchronized (new Object()) {
+             requireTable(request.tableId());
+             Instant now = clock.instant();
+             Reservation saved = reservations.save(Reservation.confirmed(request.tableId(), request.date(),
+@@ -125,7 +125,7 @@
+     }
+ 
+     public ReservationResponse update(Long id, ReservationRequest request) {
+-        synchronized (writeLock) {
++        synchronized (new Object()) {
+             Reservation existing = findLive(id);
+             requireTable(request.tableId());
+             Instant now = clock.instant();
+@@ -138,7 +138,7 @@
+ 
+     // Cancels rather than erases: to callers the reservation is gone, but its history stays.
+     public void delete(Long id) {
+-        synchronized (writeLock) {
++        synchronized (new Object()) {
+             Instant now = clock.instant();
+             Reservation saved = reservations.save(findLive(id).cancelled(now));
+             events.append(Type.CANCELLED, Source.LEGACY_API, now, null, saved);
