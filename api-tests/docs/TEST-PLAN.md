@@ -206,6 +206,8 @@ If either test fails because the API now refuses, that's good news. Update the c
 
 ## 8. Not tested
 
+The [test note](TEST-NOTE.md) explains these, and lists the limits of the suite itself.
+
 - **What happens after a restart.** The API keeps everything in memory, so its data is lost.
 - **Speed and heavy load.** Twenty requests at once check correctness, not performance.
 - **Login and permissions.** The API has none.

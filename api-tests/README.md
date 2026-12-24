@@ -5,6 +5,9 @@
 Automated tests for the Selassie's Table reservation API. They call the running API over HTTP, as the booking app does.
 This is a separate Maven project, so the app's own build doesn't change.
 
+[docs/TEST-NOTE.md](docs/TEST-NOTE.md) says what is and isn't covered, and [docs/RATIONALE.md](docs/RATIONALE.md) says why.
+[sample-reports](sample-reports) has two finished reports to look at.
+
 [docs/TEST-PLAN.md](docs/TEST-PLAN.md) says what is tested. Each test's name starts with its ID from the plan.
 
 ## On every push
