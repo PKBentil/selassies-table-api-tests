@@ -5,7 +5,25 @@ This is a separate Maven project, so the app's own build doesn't change.
 
 [docs/TEST-PLAN.md](docs/TEST-PLAN.md) says what is tested. Each test's name starts with its ID from the plan.
 
-## Run them
+## Run them in Docker
+
+This needs only Docker. From the repository's root folder:
+
+```
+docker compose -f api-tests/compose.yaml up --build --exit-code-from tests
+```
+
+It builds the API and the tests, waits until the API is ready, and runs one against the other. The command fails if any
+test fails. The report is at `api-tests/results/allure-report/index.html`.
+
+The first build downloads everything, which can take ten minutes or more. After that, a run takes about two minutes. To
+remove the containers afterwards:
+
+```
+docker compose -f api-tests/compose.yaml down
+```
+
+## Run them without Docker
 
 You need Java 21 or later, and Maven.
 
@@ -27,7 +45,8 @@ The tests call `http://localhost:8080`. To use another address, set the `API_BAS
 
 ## Read the report
 
-Every run makes an Allure report, passed or failed: `target/allure-report/index.html`. Open it with a double click. That one
+Every run makes an Allure report, passed or failed: `target/allure-report/index.html`, or `results/allure-report/index.html`
+if you used Docker. Open it with a double click. That one
 file is the whole report, so you can also send it to someone.
 
 Failed tests are marked in red. Open one to see what was expected, what came back, and every request the test sent.

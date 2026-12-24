@@ -7,3 +7,6 @@ target/
 .project
 .settings/
 .DS_Store
+
+# Reports from the Docker run
+api-tests/results/
